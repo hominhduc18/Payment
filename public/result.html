@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kết quả thanh toán</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f6f9; --surface: #fff; --text: #1a2332; --muted: #5c6b7a;
+      --success: #059669; --success-bg: #ecfdf5;
+      --error: #dc2626; --error-bg: #fef2f2;
+      --accent: #0d9488; --radius: 14px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif; background: var(--bg); color: var(--text);
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+    }
+    .panel {
+      max-width: 400px; width: 100%; background: var(--surface); border-radius: var(--radius);
+      padding: 36px 28px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.06);
+      border: 1px solid #e2e8f0;
+    }
+    .icon {
+      width: 72px; height: 72px; margin: 0 auto 20px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .icon--success { background: var(--success-bg); color: var(--success); }
+    .icon--error { background: var(--error-bg); color: var(--error); }
+    .icon svg { width: 36px; height: 36px; }
+    h1 { font-size: 1.25rem; font-weight: 700; margin-bottom: 8px; }
+    .message { font-size: 0.9rem; color: var(--muted); margin-bottom: 20px; }
+    .details {
+      text-align: left; background: #fafafa; border-radius: 10px;
+      padding: 16px; font-size: 0.8rem; margin-bottom: 24px;
+    }
+    .details dt { color: var(--muted); font-weight: 600; margin-top: 10px; }
+    .details dt:first-child { margin-top: 0; }
+    .details dd { word-break: break-all; margin-top: 2px; }
+    .provider {
+      display: inline-block; font-size: 0.7rem; font-weight: 600;
+      padding: 4px 10px; border-radius: 6px; margin-bottom: 12px;
+    }
+    .provider--momo { background: rgba(174,32,112,.1); color: #ae2070; }
+    .provider--zalopay { background: rgba(0,104,255,.1); color: #0068ff; }
+    .btn {
+      display: inline-block; padding: 14px 28px; font-family: inherit;
+      font-size: 0.95rem; font-weight: 600; color: #fff; background: var(--accent);
+      border-radius: 10px; text-decoration: none;
+    }
+    .note { margin-top: 16px; font-size: 0.72rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <span class="provider" id="provider-badge">—</span>
+    <div class="icon icon--success" id="icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+    </div>
+    <h1 id="title">Đang xử lý...</h1>
+    <p class="message" id="message"></p>
+    <dl class="details" id="details"></dl>
+    <a href="/" class="btn">Thanh toán lại</a>
+    <p class="note" id="note">Trạng thái chính thức qua IPN/callback trên server.</p>
+  </div>
+  <script>
+    const p = new URLSearchParams(location.search);
+
+    // MoMo: resultCode=0 | ZaloPay redirect: status=1, valid=1 | ZaloPay trực tiếp result.html cũ
+    const isMomo = p.has('resultCode');
+    const isZaloRedirect = p.has('apptransid') || p.has('status');
+
+    let isSuccess = false;
+    let provider = 'Thanh toán';
+    let title = '';
+    let message = '';
+    let detailsHtml = '';
+
+    function formatVnd(val) {
+      if (!val) return '—';
+      return new Intl.NumberFormat('vi-VN', {
+        style: 'currency', currency: 'VND', maximumFractionDigits: 0
+      }).format(parseInt(val, 10));
+    }
+
+    if (isMomo) {
+      provider = 'MoMo';
+      isSuccess = p.get('resultCode') === '0';
+      title = isSuccess ? 'Thanh toán thành công!' : 'Thanh toán thất bại';
+      message = p.get('message') || (isSuccess ? 'MoMo xác nhận (resultCode=0)' : 'resultCode=' + p.get('resultCode'));
+      detailsHtml =
+        '<dt>orderId</dt><dd>' + (p.get('orderId') || '—') + '</dd>' +
+        '<dt>transId</dt><dd>' + (p.get('transId') || '—') + '</dd>' +
+        '<dt>Số tiền</dt><dd>' + formatVnd(p.get('amount')) + '</dd>' +
+        '<dt>resultCode</dt><dd>' + (p.get('resultCode') ?? '—') + '</dd>';
+    } else if (isZaloRedirect) {
+      provider = 'ZaloPay';
+      isSuccess = p.get('status') === '1' && p.get('valid') === '1';
+      title = isSuccess ? 'Thanh toán thành công!' : 'Thanh toán chưa xác nhận';
+      message = decodeURIComponent(p.get('message') || '');
+      detailsHtml =
+        '<dt>app_trans_id</dt><dd>' + (p.get('apptransid') || '—') + '</dd>' +
+        '<dt>Số tiền</dt><dd>' + formatVnd(p.get('amount')) + '</dd>' +
+        '<dt>status</dt><dd>' + (p.get('status') ?? '—') + '</dd>';
+    } else {
+      provider = 'ZaloPay';
+      isSuccess = false;
+      title = 'Kết quả thanh toán';
+      message = 'Không có tham số kết quả từ cổng thanh toán.';
+    }
+
+    const badge = document.getElementById('provider-badge');
+    badge.textContent = provider;
+    badge.className = 'provider provider--' + (provider === 'MoMo' ? 'momo' : 'zalopay');
+
+    const iconEl = document.getElementById('icon');
+    if (!isSuccess) {
+      iconEl.className = 'icon icon--error';
+      iconEl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+    }
+    document.getElementById('title').textContent = title;
+    document.getElementById('message').textContent = message;
+    document.getElementById('details').innerHTML = detailsHtml;
+  </script>
+</body>
+</html>

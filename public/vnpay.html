@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VNPay — Công cụ demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/theme-kim.css" />
+  <style>
+    :root {
+      --vnpay: #e31837; --navy: #003087;
+      --bg: #141820; --surface: rgba(255,255,255,0.07);
+      --border: rgba(184,197,214,0.18); --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body.kim-theme { font-family: 'Be Vietnam Pro', sans-serif; color: #e8ecf2; }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
+    h1 {
+      background: linear-gradient(135deg, #eef1f6, #b8c5d6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 1.3rem; text-align: center; margin-bottom: 4px;
+    }
+    .sub { text-align: center; color: var(--muted); font-size: 0.85rem; margin-bottom: 16px; }
+    .brand-logo { display: block; width: 120px; margin: 0 auto 12px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .tab {
+      padding: 8px 12px; font-size: 0.75rem; font-weight: 600; border: 1px solid var(--border);
+      background: var(--surface); border-radius: 8px; cursor: pointer;
+    }
+    .tab.active { background: var(--vnpay); color: #fff; border-color: var(--vnpay); }
+    .card { background: var(--surface); border-radius: 12px; padding: 20px; border: 1px solid var(--border); display: none; }
+    .card.active { display: block; }
+    label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); margin: 12px 0 6px; text-transform: uppercase; }
+    input, select, textarea {
+      width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-family: inherit; background: rgba(0,0,0,0.25); color: #e8ecf2;
+    }
+    .btn {
+      width: 100%; margin-top: 16px; padding: 14px; background: linear-gradient(135deg, var(--vnpay), var(--navy));
+      color: #fff; border: none; border-radius: 10px; font-weight: 600; font-family: inherit; cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.5; }
+    .spinner { display: none; width: 32px; height: 32px; margin: 12px auto; border: 3px solid #eee; border-top-color: var(--vnpay); border-radius: 50%; animation: spin .7s linear infinite; }
+    .spinner.show { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    details.response { margin-top: 16px; border: 1px solid var(--border); border-radius: 8px; }
+    details summary { padding: 10px; cursor: pointer; font-size: 0.8rem; font-weight: 600; }
+    pre { padding: 12px; font-size: 0.72rem; overflow: auto; max-height: 240px; background: #0f172a; color: #e2e8f0; }
+    .bank-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
+    .bank-item { border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; font-size: 0.75rem; }
+    .bank-item img { max-height: 28px; margin-bottom: 6px; }
+    a.back { display: block; text-align: center; margin-top: 16px; color: var(--vnpay); font-weight: 600; }
+  </style>
+</head>
+<body class="kim-theme">
+  <div class="wrap">
+    <img class="brand-logo" src="/assets/logos/vnpay.png" alt="VNPay" />
+    <h1>VNPay Sandbox Tools</h1>
+    <p class="sub">Query · Hoàn tiền · Danh sách ngân hàng</p>
+    <div class="tabs" id="tabs"></div>
+
+    <div class="card active" id="panel-pay">
+      <label>Số tiền (VND)</label>
+      <input type="number" id="pay-amount" value="50000" min="1000" />
+      <label>Mô tả</label>
+      <input type="text" id="pay-info" value="Don hang VNPay demo" />
+      <label>Ngân hàng</label>
+      <select id="pay-bank"><option value="">Đang tải...</option></select>
+      <label>Ngôn ngữ</label>
+      <select id="pay-locale"><option value="vn">Tiếng Việt</option><option value="en">English</option></select>
+      <button type="button" class="btn" data-act="pay">Thanh toán VNPay</button>
+    </div>
+
+    <div class="card" id="panel-query">
+      <label>Mã TxnRef</label>
+      <input type="text" id="q-txn" placeholder="ORDER_..." />
+      <label>Ngày giao dịch</label>
+      <input type="datetime-local" id="q-date" />
+      <label>Mã GD VNPay (optional)</label>
+      <input type="text" id="q-trans-no" />
+      <button type="button" class="btn" data-act="query">Kiểm tra trạng thái</button>
+    </div>
+
+    <div class="card" id="panel-refund">
+      <label>TxnRef</label>
+      <input type="text" id="r-txn" />
+      <label>Số tiền hoàn</label>
+      <input type="number" id="r-amount" value="50000" />
+      <label>Người thực hiện</label>
+      <input type="text" id="r-by" value="admin" />
+      <label>Ngày GD gốc</label>
+      <input type="datetime-local" id="r-date" />
+      <label>Loại hoàn</label>
+      <select id="r-type"><option value="full">Hoàn toàn bộ</option><option value="partial">Hoàn một phần</option></select>
+      <button type="button" class="btn" data-act="refund">Yêu cầu hoàn tiền</button>
+    </div>
+
+    <div class="card" id="panel-banks">
+      <p style="font-size:0.85rem;color:var(--muted)">Danh sách ngân hàng hỗ trợ VNPay</p>
+      <div class="bank-grid" id="bank-grid"></div>
+      <button type="button" class="btn" data-act="banks" style="margin-top:12px">Tải lại</button>
+    </div>
+
+    <div class="spinner" id="spinner"></div>
+    <details class="response" id="resp-box" hidden>
+      <summary>JSON Response</summary>
+      <pre id="resp-json"></pre>
+    </details>
+    <a href="/" class="back">← Về trang thanh toán chính</a>
+  </div>
+  <script>
+    const TAB_DEFS = [
+      { id: 'pay', label: 'Thanh toán' },
+      { id: 'query', label: 'Query' },
+      { id: 'refund', label: 'Hoàn tiền' },
+      { id: 'banks', label: 'Ngân hàng' }
+    ];
+    const tabsEl = document.getElementById('tabs');
+    const spinner = document.getElementById('spinner');
+    const respBox = document.getElementById('resp-box');
+    const respJson = document.getElementById('resp-json');
+
+    TAB_DEFS.forEach((t, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tab' + (i === 0 ? ' active' : '');
+      b.textContent = t.label;
+      b.onclick = () => {
+        document.querySelectorAll('.tab').forEach((x, j) => x.classList.toggle('active', j === i));
+        document.querySelectorAll('.card').forEach((c) => c.classList.remove('active'));
+        document.getElementById('panel-' + t.id).classList.add('active');
+        if (t.id === 'banks') loadBanks();
+      };
+      tabsEl.appendChild(b);
+    });
+
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    document.getElementById('q-date').value = now.toISOString().slice(0, 16);
+    document.getElementById('r-date').value = now.toISOString().slice(0, 16);
+
+    function showResp(data) {
+      respBox.hidden = false;
+      respJson.textContent = JSON.stringify(data, null, 2);
+    }
+    function loading(on) {
+      spinner.classList.toggle('show', on);
+      document.querySelectorAll('.btn').forEach((b) => { b.disabled = on; });
+    }
+
+    async function loadBanks() {
+      const grid = document.getElementById('bank-grid');
+      const sel = document.getElementById('pay-bank');
+      grid.innerHTML = 'Đang tải...';
+      try {
+        const res = await fetch('/api/vnpay/banks');
+        const json = await res.json();
+        showResp(json);
+        if (!json.success) throw new Error(json.message);
+        sel.innerHTML = '<option value="">Tất cả phương thức</option>';
+        grid.innerHTML = '';
+        json.data.forEach((b) => {
+          const opt = document.createElement('option');
+          opt.value = b.bank_code;
+          opt.textContent = b.bank_name;
+          sel.appendChild(opt);
+          const div = document.createElement('div');
+          div.className = 'bank-item';
+          div.innerHTML = (b.logo_link ? '<img src="' + b.logo_link + '" alt=""/>' : '') +
+            '<div><strong>' + b.bank_code + '</strong><br/>' + b.bank_name + '</div>';
+          grid.appendChild(div);
+        });
+      } catch (e) {
+        grid.innerHTML = '<p>' + e.message + '</p>';
+      }
+    }
+
+    document.querySelectorAll('[data-act]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        loading(true);
+        try {
+          const act = btn.dataset.act;
+          if (act === 'pay') {
+            const res = await fetch('/api/vnpay/create-payment-url', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                amount: parseInt(document.getElementById('pay-amount').value, 10),
+                orderInfo: document.getElementById('pay-info').value,
+                bankCode: document.getElementById('pay-bank').value,
+                locale: document.getElementById('pay-locale').value
+              })
+            });
+            const json = await res.json();
+            showResp(json);
+            if (json.paymentUrl) window.location.href = json.paymentUrl;
+          } else if (act === 'query') {
+            const res = await fetch('/api/vnpay/query', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                txnRef: document.getElementById('q-txn').value,
+                transactionNo: document.getElementById('q-trans-no').value || undefined,
+                transactionDate: document.getElementById('q-date').value
+              })
+            });
+            showResp(await res.json());
+          } else if (act === 'refund') {
+            const res = await fetch('/api/vnpay/refund', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                txnRef: document.getElementById('r-txn').value,
+                amount: parseInt(document.getElementById('r-amount').value, 10),
+                createBy: document.getElementById('r-by').value,
+                transactionDate: document.getElementById('r-date').value,
+                refundType: document.getElementById('r-type').value === 'partial' ? 'partial' : 'full'
+              })
+            });
+            showResp(await res.json());
+          } else if (act === 'banks') {
+            await loadBanks();
+          }
+        } catch (e) {
+          showResp({ error: e.message });
+          alert(e.message);
+        } finally {
+          loading(false);
+        }
+      });
+    });
+
+    loadBanks();
+  </script>
+</body>
+</html>

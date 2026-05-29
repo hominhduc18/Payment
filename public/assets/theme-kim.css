@@ -1,0 +1,223 @@
+/**
+ * Theme Mệnh Kim — DucDev (18/06/2001, Tân Tỵ · Bạch Lạp Kim)
+ * Tông bạc, platinum, vàng kim, charcoal — sắc nét, tối giản
+ */
+:root {
+  --kim-gold: #c9a227;
+  --kim-gold-light: #e8c547;
+  --kim-silver: #b8c5d6;
+  --kim-platinum: #eef1f6;
+  --kim-steel: #4a5568;
+  --kim-charcoal: #0f1219;
+  --kim-surface: rgba(255, 255, 255, 0.07);
+  --kim-border: rgba(184, 197, 214, 0.18);
+  --kim-text: #e8ecf2;
+  --kim-muted: #94a3b8;
+  --kim-glow: rgba(201, 162, 39, 0.25);
+  --radius: 14px;
+  --momo: #ae2070;
+  --momo-dark: #8c1a5a;
+  --zalopay: #0068ff;
+  --zalopay-dark: #0052cc;
+  --vnpay: #e31837;
+  --vnpay-dark: #003087;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body.kim-theme {
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(201, 162, 39, 0.12), transparent),
+    linear-gradient(165deg, #0a0c10 0%, #141820 35%, #1e2636 70%, #252d3d 100%);
+  color: var(--kim-text);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+body.kim-theme::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(184, 197, 214, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(184, 197, 214, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.kim-theme .page {
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 28px 16px 48px;
+}
+
+.kim-theme .header { text-align: center; margin-bottom: 28px; }
+
+.kim-theme .header__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--kim-gold-light);
+  background: rgba(201, 162, 39, 0.1);
+  border: 1px solid rgba(201, 162, 39, 0.28);
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.kim-theme .header h1 {
+  font-size: 1.45rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--kim-platinum), var(--kim-silver));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.kim-theme .header p {
+  font-size: 0.875rem;
+  color: var(--kim-muted);
+  margin-top: 6px;
+}
+
+.kim-theme .header__author {
+  font-size: 0.72rem;
+  color: var(--kim-gold);
+  margin-top: 8px;
+  opacity: 0.85;
+}
+
+.kim-theme .card {
+  background: var(--kim-surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: var(--radius);
+  border: 1px solid var(--kim-border);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.kim-theme .card__title {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--kim-silver);
+  padding: 16px 20px 0;
+}
+
+.kim-theme .field label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--kim-muted);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kim-theme .field input,
+.kim-theme .field textarea,
+.kim-theme .field select {
+  width: 100%;
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 12px 14px;
+  border: 1px solid var(--kim-border);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--kim-text);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.kim-theme .field input:focus,
+.kim-theme .field textarea:focus,
+.kim-theme .field select:focus {
+  outline: none;
+  border-color: rgba(201, 162, 39, 0.5);
+  box-shadow: 0 0 0 3px var(--kim-glow);
+}
+
+.kim-theme .hint { font-size: 0.72rem; color: var(--kim-muted); margin-top: 4px; }
+
+.kim-theme .method__card {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--kim-border);
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.kim-theme .method:hover .method__card {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(184, 197, 214, 0.35);
+}
+
+.kim-theme .method input:checked + .method__card {
+  border-color: var(--method-color);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--method-color) 30%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.kim-theme .method__logo {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(184, 197, 214, 0.3);
+}
+
+.kim-theme .method__name { color: var(--kim-platinum); }
+.kim-theme .method__desc { color: var(--kim-muted); }
+
+.kim-theme .method__radio {
+  border-color: var(--kim-border);
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.kim-theme .btn-pay {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.kim-theme .btn-pay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.12) 50%, transparent 60%);
+  transform: translateX(-100%);
+  transition: transform 0.5s;
+}
+
+.kim-theme .btn-pay:hover:not(:disabled)::after {
+  transform: translateX(100%);
+}
+
+.kim-theme .alert--error {
+  background: rgba(220, 38, 38, 0.12);
+  color: #fca5a5;
+  border: 1px solid rgba(220, 38, 38, 0.3);
+}
+
+.kim-theme .tools-link { color: var(--kim-gold-light); }
+.kim-theme .secure-note { color: var(--kim-muted); }
+.kim-theme .secure-note a { color: var(--kim-gold); }
+
+.kim-theme .overlay__box {
+  background: #1a2233;
+  border: 1px solid var(--kim-border);
+  color: var(--kim-text);
+}
+
+.kim-theme .overlay__close {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--kim-border);
+  color: var(--kim-text);
+}

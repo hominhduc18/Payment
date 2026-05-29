@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thanh toán — MoMo, ZaloPay & VNPay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/theme-kim.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #141820;
+      --surface: rgba(255,255,255,0.07);
+      --text: #e8ecf2;
+      --muted: #94a3b8;
+      --border: rgba(184,197,214,0.18);
+      --accent: #c9a227;
+      --momo: #ae2070;
+      --momo-dark: #8c1a5a;
+      --zalopay: #0068ff;
+      --zalopay-dark: #0052cc;
+      --vnpay: #e31837;
+      --vnpay-dark: #003087;
+      --radius: 14px;
+      --shadow: 0 4px 24px rgba(26, 35, 50, 0.06);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .page { max-width: 440px; margin: 0 auto; padding: 24px 16px 48px; }
+    .header { text-align: center; margin-bottom: 24px; }
+    .header__badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600; color: var(--accent);
+      background: rgba(13, 148, 136, 0.1); padding: 6px 12px;
+      border-radius: 999px; margin-bottom: 12px;
+    }
+    .header h1 { font-size: 1.35rem; font-weight: 700; }
+    .header p { font-size: 0.875rem; color: var(--muted); margin-top: 4px; }
+    .card {
+      background: var(--surface); border-radius: var(--radius);
+      box-shadow: var(--shadow); border: 1px solid var(--border);
+      margin-bottom: 16px; overflow: hidden;
+    }
+    .card__title {
+      font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted); padding: 16px 20px 0;
+    }
+    .order { padding: 12px 20px 20px; }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted);
+      margin-bottom: 6px; text-transform: uppercase;
+    }
+    .field input, .field textarea, .field select {
+      width: 100%; font-family: inherit; font-size: 1rem; padding: 12px 14px;
+      border: 1px solid var(--border); border-radius: 10px;
+      background: rgba(0,0,0,0.25); color: var(--text);
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      outline: none; border-color: rgba(201,162,39,0.5);
+      box-shadow: 0 0 0 3px rgba(201,162,39,0.2);
+    }
+    .field textarea { resize: vertical; min-height: 64px; }
+    .hint { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+    .methods { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .method { position: relative; cursor: pointer; }
+    .method input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .method__card {
+      display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+      border: 2px solid var(--border); border-radius: 10px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .method:hover .method__card { background: rgba(255,255,255,0.04); }
+    .method input:checked + .method__card {
+      border-color: var(--method-color);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--method-color) 18%, transparent);
+    }
+    .method--momo { --method-color: var(--momo); }
+    .method--zalopay { --method-color: var(--zalopay); }
+    .method__logo {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      overflow: hidden; background: #fff;
+    }
+    .method__logo img {
+      width: 100%; height: 100%; object-fit: contain; display: block;
+    }
+    .method--momo .method__logo { background: transparent; }
+    .method--vnpay .method__logo { width: 56px; }
+    .method__info { flex: 1; }
+    .method__name { font-weight: 600; font-size: 0.95rem; }
+    .method__desc { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .method__radio {
+      width: 20px; height: 20px; border: 2px solid var(--border); border-radius: 50%;
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .method input:checked + .method__card .method__radio {
+      border-color: var(--method-color); background: var(--method-color);
+    }
+    .method__radio::after {
+      content: ''; width: 8px; height: 8px; background: #fff; border-radius: 50%;
+      opacity: 0; transform: scale(0); transition: 0.2s;
+    }
+    .method input:checked + .method__card .method__radio::after {
+      opacity: 1; transform: scale(1);
+    }
+    .zp-options, .vnp-options {
+      display: none; padding: 0 16px 12px; border-top: 1px solid var(--border);
+      margin-top: -6px; padding-top: 12px;
+    }
+    .zp-options.show, .vnp-options.show { display: block; }
+    .method--vnpay { --method-color: var(--vnpay); }
+    .tools-link {
+      display: block; text-align: center; margin-top: 10px;
+      font-size: 0.8rem; color: var(--vnpay); font-weight: 600;
+    }
+    .actions { padding: 0 16px 20px; }
+    .btn-pay {
+      width: 100%; padding: 16px; font-family: inherit; font-size: 1rem;
+      font-weight: 600; color: #fff; border: none; border-radius: 10px;
+      cursor: pointer; transition: transform 0.15s, opacity 0.2s;
+      background: linear-gradient(135deg, var(--btn-from), var(--btn-to));
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--btn-from) 40%, transparent);
+    }
+    .btn-pay:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-pay:disabled { opacity: 0.55; cursor: not-allowed; }
+    .alert {
+      margin: 12px 16px 0; padding: 12px; border-radius: 10px;
+      font-size: 0.85rem; display: none;
+    }
+    .alert--error { display: block; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .overlay {
+      position: fixed; inset: 0; background: rgba(15,23,42,.5);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+    }
+    .overlay.show { display: flex; }
+    .overlay__box {
+      background: #fff; border-radius: var(--radius); padding: 28px;
+      max-width: 320px; width: 100%; text-align: center;
+    }
+    .overlay__box h3 { color: var(--zalopay); margin-bottom: 12px; }
+    #qr-container { min-height: 200px; display: flex; align-items: center; justify-content: center; }
+    .overlay__close {
+      margin-top: 16px; padding: 10px 20px; border: 1px solid var(--border);
+      background: #f8fafc; border-radius: 8px; cursor: pointer; font-family: inherit;
+    }
+    .secure-note {
+      text-align: center; font-size: 0.72rem; color: var(--muted); margin-top: 12px;
+    }
+  </style>
+</head>
+<body class="kim-theme">
+  <div class="page">
+    <header class="header">
+      <div class="header__badge">DucDev</div>
+      <h1>Hoàn tất thanh toán</h1>
+      <p>Chọn MoMo, ZaloPay hoặc VNPay</p>
+      <p class="header__author">by DucDev · payment-gateway-vn</p>
+    </header>
+
+    <form id="payment-form">
+      <section class="card">
+        <h2 class="card__title">Đơn hàng</h2>
+        <div class="order">
+          <div class="field">
+            <label for="amount">Số tiền (VND)</label>
+            <input type="number" id="amount" min="1000" step="1000" value="50000" required />
+            <p class="hint">Tối thiểu 1.000 VND</p>
+          </div>
+          <div class="field">
+            <label for="orderInfo">Mô tả đơn hàng</label>
+            <textarea id="orderInfo" required maxlength="255">Thanh toán đơn hàng demo</textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card__title">Phương thức thanh toán</h2>
+        <div class="methods" role="radiogroup">
+          <label class="method method--momo">
+            <input type="radio" name="gateway" value="momo" checked />
+            <div class="method__card">
+              <div class="method__logo">
+                <img src="/assets/logos/momo.png" alt="MoMo" width="48" height="48" />
+              </div>
+              <div class="method__info">
+                <div class="method__name">MoMo</div>
+                <div class="method__desc">Ví MoMo, thẻ, QR — test-payment.momo.vn</div>
+              </div>
+              <span class="method__radio"></span>
+            </div>
+          </label>
+          <label class="method method--zalopay">
+            <input type="radio" name="gateway" value="zalopay" />
+            <div class="method__card">
+              <div class="method__logo">
+                <img src="/assets/logos/zalopay.png" alt="ZaloPay" width="48" height="48" />
+              </div>
+              <div class="method__info">
+                <div class="method__name">ZaloPay</div>
+                <div class="method__desc">Cổng ZaloPay, VietQR, ví ZaloPay</div>
+              </div>
+              <span class="method__radio"></span>
+            </div>
+          </label>
+          <label class="method method--vnpay">
+            <input type="radio" name="gateway" value="vnpay" />
+            <div class="method__card">
+              <div class="method__logo">
+                <img src="/assets/logos/vnpay.png" alt="VNPay" width="56" height="48" />
+              </div>
+              <div class="method__info">
+                <div class="method__name">VNPay</div>
+                <div class="method__desc">Cổng VNPay, thẻ, ATM, QR</div>
+              </div>
+              <span class="method__radio"></span>
+            </div>
+          </label>
+        </div>
+        <div class="vnp-options" id="vnp-options">
+          <div class="field">
+            <label for="vnpBankCode">Ngân hàng (tùy chọn)</label>
+            <select id="vnpBankCode">
+              <option value="">Tất cả phương thức</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="vnpLocale">Ngôn ngữ cổng</label>
+            <select id="vnpLocale">
+              <option value="vn">Tiếng Việt</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <a href="/vnpay.html" class="tools-link">Công cụ VNPay: Query, Hoàn tiền, Danh sách NH →</a>
+        </div>
+        <div class="zp-options" id="zp-options">
+          <div class="field">
+            <label for="zpMode">Kiểu ZaloPay</label>
+            <select id="zpMode">
+              <option value="gateway">Cổng ZaloPay (redirect)</option>
+              <option value="qr">QR VietQR (quét mã)</option>
+              <option value="app">App to App (deeplink)</option>
+            </select>
+          </div>
+          <div class="field" id="bankCode-wrap">
+            <label for="bankCode">bankCode (cổng)</label>
+            <select id="bankCode">
+              <option value="">Tất cả phương thức</option>
+              <option value="zalopayapp">Ví ZaloPay</option>
+              <option value="CC">Thẻ quốc tế</option>
+              <option value="ATM">ATM nội địa</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn-pay" id="btn-pay">Thanh toán ngay</button>
+        </div>
+        <div class="alert" id="alert"></div>
+      </section>
+      <p class="secure-note">MoMo · ZaloPay · VNPay sandbox · <a href="/docs/HUONG-DAN-TICH-HOP-THANH-TOAN-VN.md">Hướng dẫn tích hợp</a></p>
+    </form>
+  </div>
+
+  <div class="overlay" id="qr-overlay">
+    <div class="overlay__box">
+      <h3>Quét mã VietQR</h3>
+      <div id="qr-container"></div>
+      <p class="hint" id="qr-trans-id"></p>
+      <button type="button" class="overlay__close" id="qr-close">Đóng</button>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('payment-form');
+    const btnPay = document.getElementById('btn-pay');
+    const alertEl = document.getElementById('alert');
+    const zpOptions = document.getElementById('zp-options');
+    const vnpOptions = document.getElementById('vnp-options');
+    const bankCodeWrap = document.getElementById('bankCode-wrap');
+    const zpMode = document.getElementById('zpMode');
+    const qrOverlay = document.getElementById('qr-overlay');
+
+    function getGateway() {
+      return document.querySelector('input[name="gateway"]:checked').value;
+    }
+
+    async function loadVnpayBanks() {
+      const sel = document.getElementById('vnpBankCode');
+      if (sel.dataset.loaded === '1') return;
+      try {
+        const res = await fetch('/api/vnpay/banks');
+        const json = await res.json();
+        if (json.success && Array.isArray(json.data)) {
+          json.data.forEach((b) => {
+            const opt = document.createElement('option');
+            opt.value = b.bank_code;
+            opt.textContent = b.bank_name + ' (' + b.bank_code + ')';
+            sel.appendChild(opt);
+          });
+          sel.dataset.loaded = '1';
+        }
+      } catch (_) { /* bỏ qua nếu chưa cấu hình secret */ }
+    }
+
+    function updateUI() {
+      const gw = getGateway();
+      const isMomo = gw === 'momo';
+      const isZp = gw === 'zalopay';
+      const isVnp = gw === 'vnpay';
+      zpOptions.classList.toggle('show', isZp);
+      vnpOptions.classList.toggle('show', isVnp);
+      bankCodeWrap.style.display = zpMode.value === 'gateway' ? 'block' : 'none';
+      if (isMomo) {
+        btnPay.style.setProperty('--btn-from', '#ae2070');
+        btnPay.style.setProperty('--btn-to', '#8c1a5a');
+        btnPay.textContent = 'Thanh toán MoMo';
+      } else if (isZp) {
+        btnPay.style.setProperty('--btn-from', '#0068ff');
+        btnPay.style.setProperty('--btn-to', '#0052cc');
+        btnPay.textContent = 'Thanh toán ZaloPay';
+      } else {
+        btnPay.style.setProperty('--btn-from', '#e31837');
+        btnPay.style.setProperty('--btn-to', '#003087');
+        btnPay.textContent = 'Thanh toán VNPay';
+        loadVnpayBanks();
+      }
+    }
+
+    document.querySelectorAll('input[name="gateway"]').forEach((el) => {
+      el.addEventListener('change', updateUI);
+    });
+    zpMode.addEventListener('change', updateUI);
+    updateUI();
+
+    function showError(msg) {
+      alertEl.textContent = msg;
+      alertEl.className = 'alert alert--error';
+    }
+
+    function hideError() {
+      alertEl.className = 'alert';
+      alertEl.textContent = '';
+    }
+
+    async function payMomo(amount, orderInfo) {
+      const res = await fetch('/api/payment/momo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount, orderInfo })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'MoMo từ chối');
+      if (!data.payUrl) throw new Error('Không có payUrl');
+      window.location.href = data.payUrl;
+    }
+
+    async function payVNPay(amount, orderInfo) {
+      const res = await fetch('/api/vnpay/create-payment-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount,
+          orderInfo,
+          bankCode: document.getElementById('vnpBankCode').value,
+          locale: document.getElementById('vnpLocale').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'VNPay lỗi');
+      if (!data.paymentUrl) throw new Error('Không có paymentUrl');
+      window.location.href = data.paymentUrl;
+    }
+
+    async function payZaloPay(amount, description) {
+      const mode = zpMode.value;
+      const body = { amount, description };
+
+      if (mode === 'gateway') {
+        body.bankCode = document.getElementById('bankCode').value;
+        const res = await fetch('/api/zalopay/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const json = await res.json();
+        if (!json.success || !json.data?.order_url) {
+          throw new Error(json.message || json.data?.return_message || 'ZaloPay lỗi');
+        }
+        window.location.href = json.data.order_url;
+        return;
+      }
+
+      if (mode === 'qr') {
+        const res = await fetch('/api/zalopay/qr/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const json = await res.json();
+        const qr = json.qr_code || json.data?.qr_code;
+        if (!qr) throw new Error('Không có mã QR');
+        document.getElementById('qr-container').innerHTML = '';
+        new QRCode(document.getElementById('qr-container'), { text: qr, width: 220, height: 220 });
+        document.getElementById('qr-trans-id').textContent =
+          'Mã đơn: ' + (json.data?.app_trans_id || '');
+        qrOverlay.classList.add('show');
+        return;
+      }
+
+      if (mode === 'app') {
+        const res = await fetch('/api/zalopay/app-to-app', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const json = await res.json();
+        const d = json.data || {};
+        const link = d.deeplink || ('zalopay://app?zp_trans_token=' + encodeURIComponent(d.zp_trans_token || ''));
+        window.location.href = link;
+      }
+    }
+
+    document.getElementById('qr-close').addEventListener('click', () => {
+      qrOverlay.classList.remove('show');
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideError();
+      const amount = parseInt(document.getElementById('amount').value, 10);
+      const orderInfo = document.getElementById('orderInfo').value.trim();
+      if (!orderInfo) { showError('Nhập mô tả đơn hàng'); return; }
+
+      btnPay.disabled = true;
+      btnPay.textContent = 'Đang xử lý...';
+
+      try {
+        const gw = getGateway();
+        if (gw === 'momo') await payMomo(amount, orderInfo);
+        else if (gw === 'zalopay') await payZaloPay(amount, orderInfo);
+        else await payVNPay(amount, orderInfo);
+      } catch (err) {
+        showError(err.message || 'Lỗi kết nối. Chạy npm start chưa?');
+      } finally {
+        btnPay.disabled = false;
+        updateUI();
+      }
+    });
+  </script>
+</body>
+</html>
